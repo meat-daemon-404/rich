@@ -35,3 +35,17 @@ def test_variant():
 def test_variant_non_default():
     render_result = render(Emoji("warning", variant="emoji"))
     assert render_result == "⚠" + "\ufe0f"
+
+
+def test_emoji_replace_skips_regex_without_colon():
+    from rich._emoji_replace import _emoji_replace
+
+    called = False
+
+    def fail_sub(*_args, **_kwargs):
+        nonlocal called
+        called = True
+        raise AssertionError("_emoji_sub should not be called without a colon")
+
+    assert _emoji_replace("plain text without colons", _emoji_sub=fail_sub) == "plain text without colons"
+    assert not called
