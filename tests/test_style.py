@@ -265,3 +265,14 @@ def test_clear_meta_and_links_clears_hash():
 
     clear_style = style.clear_meta_and_links()
     assert clear_style._hash is None
+
+
+def test_add_null_style_independent_of_cache_order():
+    Style._add.cache_clear()
+    not_null = Style(link="http://x").update_link(None)
+    assert bool(Style() + not_null) is True
+    assert bool(Style() + Style()) is False
+
+    Style._add.cache_clear()
+    assert bool(Style() + Style()) is False
+    assert bool(Style() + not_null) is True

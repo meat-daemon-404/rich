@@ -414,7 +414,7 @@ class Style:
         yield "bgcolor", self.bgcolor, None
         yield "bold", self.bold, None,
         yield "dim", self.dim, None,
-        yield "italic", self.italic, None
+        yield "italic", self.italic, None,
         yield "underline", self.underline, None,
         yield "blink", self.blink, None
         yield "blink2", self.blink2, None
@@ -730,11 +730,7 @@ class Style:
         sys.stdout.write(f"{self.render(text)}\n")
 
     @lru_cache(maxsize=1024)
-    def _add(self, style: "Style | None") -> "Style":
-        if style is None or style._null:
-            return self
-        if self._null:
-            return style
+    def _add(self, style: "Style") -> "Style":
         new_style: Style = self.__new__(Style)
         new_style._ansi = None
         new_style._style_definition = None
@@ -755,6 +751,10 @@ class Style:
         return new_style
 
     def __add__(self, style: "Style | None") -> "Style":
+        if style is None or style._null:
+            return self.copy() if self.link else self
+        if self._null:
+            return style.copy() if style.link else style
         combined_style = self._add(style)
         return combined_style.copy() if combined_style.link else combined_style
 
